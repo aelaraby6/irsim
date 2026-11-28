@@ -56,7 +56,7 @@ function place(element: HTMLElement | null, board: PlacedBoard | undefined, view
 /** The dashed rectangle around several selected frames, `GROUP_GAP` screen pixels out from their bounds. */
 function placeGroup(element: HTMLElement | null, boards: PlacedBoard[], view: View) {
   if (!element) return
-  const bounds = boundsOf(boards)
+  const bounds = boundsOf(boards.map(frameBox))
   if (!bounds) {
     element.style.display = 'none'
     return

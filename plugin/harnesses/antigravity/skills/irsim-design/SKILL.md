@@ -96,6 +96,7 @@ Board entry:
 | `section` | string | no | The `id` of the innermost section of the same page. |
 | `interactive` | boolean | no | Overrides the guess whether the board is a prototype. |
 | `expand` | string | no | `"fill"` makes it a web page in full screen play. |
+| `device` | string | no | `"phone"`, `"tablet"` or `"none"`. Draws a device body outside the board size; guessed from size when omitted. |
 | `variantOf`, `variantLabel` | string | no | Written by the Variants feature. Do not write them. |
 | `baseHash` | string | no | Written by the canvas. Do not write it. |
 

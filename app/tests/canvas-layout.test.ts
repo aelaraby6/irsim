@@ -190,6 +190,21 @@ describe('applyEdit', () => {
     expect(result.pages[0]?.boards[1]).toMatchObject({ section: 'a' })
   })
 
+  it('sets the device of a board and deletes it with null', () => {
+    const set = edited(applyEdit(canvas(), 'sales', { boards: [{ name: 'Leads', device: 'phone' }] }))
+    expect(set.pages[0]?.boards[0]).toMatchObject({ device: 'phone' })
+    const cleared = edited(applyEdit(set, 'sales', { boards: [{ name: 'Leads', device: null }] }))
+    expect('device' in (cleared.pages[0]?.boards[0] ?? {})).toBe(false)
+  })
+
+  it('answers 400 for an unknown device', () => {
+    expect(
+      applyEdit(canvas(), 'sales', {
+        boards: [{ name: 'Leads', device: 'watch' as unknown as 'phone' }],
+      }),
+    ).toMatchObject({ status: 400 })
+  })
+
   it('answers 400 for an unknown section', () => {
     expect(
       applyEdit(sectioned(), 'sales', { boards: [{ name: 'Leads', section: 'zzz' }] }),
