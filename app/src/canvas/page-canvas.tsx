@@ -58,6 +58,7 @@ import { TopBar } from './top-bar'
 import { FocusBar } from './focus-bar'
 import { Toast, useNotice } from './toast'
 import { type Tool, Toolbar } from './toolbar'
+import type { Device } from '../lib/device-frame'
 import type { PageManifest, PageSummary } from './types'
 import { useBoardEditing } from './use-board-editing'
 import { useBoardLayout } from './use-board-layout'
@@ -453,6 +454,21 @@ export function PageCanvas({
     },
     [editSections],
   )
+  const setBoardDevice = useCallback(
+    (name: string, device: Device | null) => {
+      const board = latestEdit.current.boards.find((candidate) => candidate.name === name)
+      if (!board) return
+      const current = board.deviceFlag ?? null
+      if (current === device) return
+      const title = board.title || name
+      editSections(
+        `device of ${title}`,
+        { boards: [{ name, device: current }] },
+        { boards: [{ name, device }] },
+      )
+    },
+    [editSections],
+  )
   const selectGlobal = useCallback(
     (names: string[]) => {
       const known = names.filter((name) => onPage.has(name))
@@ -536,7 +552,7 @@ export function PageCanvas({
   const selectedBoard = manifest.boards.find((board) => board.name === only)
   const inspectorBoard = useMemo(() => {
     if (!selectedBoard) return undefined
-    const { section: _stale, ...rest } = selectedBoard
+    const { section: _stale, deviceFlag: _staleDevice, ...rest } = selectedBoard
     const section = sectionOf[selectedBoard.name]
     return { ...rest, ...(section === undefined ? {} : { section }), ...selectedRect }
   }, [sectionOf, selectedBoard, selectedRect])
@@ -631,6 +647,7 @@ export function PageCanvas({
     setActiveComment(comment.id)
     const board = byName.get(comment.board)
     if (!board) return
+    if (playingOnCanvas && playingOnCanvas !== comment.board) select(comment.board)
     if (comment.view) {
       openFullPlay(comment.board, { view: comment.view, commentId: comment.id })
       return
@@ -1078,6 +1095,7 @@ export function PageCanvas({
             onArrange: tidySection,
           }}
           onFocusBoard={focusBoard}
+          onDevice={setBoardDevice}
         >
           {selectedBoard && approvals.stateOf(selectedBoard.name) !== undefined &&
           approvals.stateOf(selectedBoard.name) !== 'approved' ? (
@@ -1136,6 +1154,11 @@ export function PageCanvas({
           start={playStart}
           canVary={!manifest.boards.find((board) => board.name === fullBoard.name)?.variantOf}
           onApproveAndBuild={approveAndBuild}
+          onLocateElsewhere={(comment) => {
+            setFullPlay(null)
+            setPanelOpen(true)
+            locate(comment)
+          }}
           onNotice={setNotice}
         />
       ) : null}

@@ -125,6 +125,7 @@ export function PlayView({
   start = null,
   canVary = true,
   onApproveAndBuild,
+  onLocateElsewhere,
   onNotice,
 }: {
   board: PlacedBoard
@@ -136,6 +137,7 @@ export function PlayView({
   start?: { view: CommentView; commentId: string } | null
   canVary?: boolean
   onApproveAndBuild?: ((comment: Comment) => Promise<void>) | undefined
+  onLocateElsewhere?: ((comment: Comment) => void) | undefined
   onNotice?: (message: string, tone: 'error') => void
 }) {
   const [space, setSpace] = useState<Size | null>(null)
@@ -263,7 +265,8 @@ export function PlayView({
   const locate = (comment: Comment) => {
     setActiveId(comment.id)
     if (comment.board !== board.name) {
-      setPanelOpen(true)
+      if (onLocateElsewhere) onLocateElsewhere(comment)
+      else setPanelOpen(true)
       return
     }
     const { view } = comment

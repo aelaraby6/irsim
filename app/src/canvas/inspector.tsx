@@ -10,7 +10,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IconButton,
+  Select,
 } from '../ui'
+import type { Device } from '../lib/device-frame'
 import { Check, ChevronDown, ChevronRight, CopyIcon, Play } from '../ui/icons'
 import { ArrangeDialog } from './arrange-dialog'
 import { AgentComposer } from './composer'
@@ -246,6 +248,7 @@ export function Inspector({
   pages,
   placed,
   onFocusBoard,
+  onDevice,
   children,
 }: {
   board: ManifestBoard
@@ -253,6 +256,7 @@ export function Inspector({
   pages: PageSummary[]
   placed: ReadonlySet<string>
   onFocusBoard: (name: string) => void
+  onDevice: (name: string, device: Device | null) => void
   /** The Approval box, shown above the composer. */
   children?: React.ReactNode
 }) {
@@ -306,6 +310,20 @@ export function Inspector({
               <span className="tabular-nums">
                 {board.width} × {board.height}
               </span>
+            </Row>
+            <Row label="Device">
+              <Select
+                aria-label="Device"
+                value={board.deviceFlag ?? 'auto'}
+                onChange={(value) =>
+                  onDevice(board.name, value === 'auto' ? null : (value as Device))
+                }
+              >
+                <option value="auto">Auto</option>
+                <option value="phone">Phone</option>
+                <option value="tablet">Tablet</option>
+                <option value="none">None</option>
+              </Select>
             </Row>
             <Row label="File">
               <span className="flex items-center gap-1">

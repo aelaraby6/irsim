@@ -1,4 +1,5 @@
 import { findOverlaps, GAP, placeAtEnd, resolveCollisions, TITLE_BAR } from './board-placement.mjs'
+import { type Device, isDevice } from './device-frame'
 
 export const MIN_BOARD_WIDTH = 240
 export const MIN_BOARD_HEIGHT = 160
@@ -54,6 +55,7 @@ export type BoardEdit = {
   width?: number
   height?: number
   section?: string | null
+  device?: Device | null
 }
 export const SECTION_COLORS = ['gray', 'blue', 'green', 'amber', 'purple', 'red'] as const
 export type SectionColor = (typeof SECTION_COLORS)[number]
@@ -704,6 +706,15 @@ export function applyEdit(canvas: CanvasFile, page: string, edit: CanvasEdit): P
           return { error: `no section named ${String(item.section)} on page ${page}`, status: 400 }
         }
         next = { ...next, section: item.section }
+      }
+      if (item.device === null) {
+        const { device: _dropped, ...rest } = next
+        next = rest as CanvasBoardEntry
+      } else if (item.device !== undefined) {
+        if (!isDevice(item.device)) {
+          return { error: `device of ${board.name} must be phone, tablet, none or null`, status: 400 }
+        }
+        next = { ...next, device: item.device }
       }
     }
     if (typeof next.section === 'string' && removed.has(next.section)) {

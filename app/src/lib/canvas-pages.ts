@@ -18,6 +18,8 @@ export type CanvasBoard = {
   interactive?: boolean
   /** `"fill"`: a web page, which fills the window in full screen play. */
   expand?: string
+  /** `"phone"`, `"tablet"`, or `"none"` to override the device frame guess. */
+  device?: 'phone' | 'tablet' | 'none'
   /** The id of a section of the same page. */
   section?: string
   /** The base board this board is a variant of. */

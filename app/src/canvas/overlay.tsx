@@ -4,6 +4,7 @@
 /* oxlint-disable jsx-a11y/no-static-element-interactions */
 
 import { type PointerEvent, useEffect, useMemo, useRef } from 'react'
+import { BEZEL } from '../lib/device-frame'
 import type { Camera } from './camera'
 import type { Handle } from './frame-edit'
 import { boundsOf, type PlacedBoard, type View } from './geometry'
@@ -24,16 +25,32 @@ const HANDLES: { handle: Handle; left: string; top: string; cursor: string }[] =
   { handle: 'w', left: '0%', top: '50%', cursor: 'cursor-ew-resize' },
 ]
 
+function frameBox(board: PlacedBoard) {
+  if (board.device === 'phone' || board.device === 'tablet') {
+    const bezel = BEZEL[board.device]
+    return {
+      x: board.x - (bezel.side + 1),
+      y: board.y - (bezel.top + 1),
+      width: board.width + (bezel.side + 1) * 2,
+      height: board.height + bezel.top + bezel.bottom + 2,
+      radius: bezel.outer,
+    }
+  }
+  return { x: board.x, y: board.y, width: board.width, height: board.height, radius: 0 }
+}
+
 function place(element: HTMLElement | null, board: PlacedBoard | undefined, view: View) {
   if (!element) return
   if (!board) {
     element.style.display = 'none'
     return
   }
+  const box = frameBox(board)
   element.style.display = 'block'
-  element.style.width = `${board.width * view.k}px`
-  element.style.height = `${board.height * view.k}px`
-  element.style.transform = `translate(${board.x * view.k + view.x}px, ${board.y * view.k + view.y}px)`
+  element.style.width = `${box.width * view.k}px`
+  element.style.height = `${box.height * view.k}px`
+  element.style.transform = `translate(${box.x * view.k + view.x}px, ${box.y * view.k + view.y}px)`
+  element.style.borderRadius = box.radius > 0 ? `${box.radius * view.k}px` : ''
 }
 
 /** The dashed rectangle around several selected frames, `GROUP_GAP` screen pixels out from their bounds. */
@@ -54,8 +71,9 @@ function placeGroup(element: HTMLElement | null, boards: PlacedBoard[], view: Vi
 function placeHandles(element: HTMLElement | null, board: PlacedBoard | undefined, view: View) {
   place(element, board, view)
   if (!element || !board) return
-  const width = board.width * view.k
-  const height = board.height * view.k
+  const box = frameBox(board)
+  const width = box.width * view.k
+  const height = box.height * view.k
   const tiny = width < MIN_SIDE || height < MIN_SIDE
   for (const child of element.querySelectorAll<HTMLElement>('[data-handle]')) {
     const handle = child.dataset.handle as Handle

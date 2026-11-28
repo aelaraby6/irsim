@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { BEZEL } from '../lib/device-frame'
 import type { ApprovalState } from './approvals/use-approvals'
 import { FramePlay } from './frame-play'
 import { labelMaxInline, type PlacedBoard } from './geometry'
@@ -169,6 +170,51 @@ export const Frame = memo(function Frame({
   useEffect(() => {
     if (playing && ready) frame.current?.contentWindow?.focus()
   }, [playing, ready])
+  const device = board.device === 'phone' || board.device === 'tablet' ? board.device : 'none'
+  const bezel = device === 'none' ? null : BEZEL[device]
+  const screen = (
+    <div
+      className={`relative size-full overflow-clip bg-white ${
+        bezel
+          ? ''
+          : playing
+            ? 'rounded-xl outline outline-2 outline-blue-600'
+            : 'rounded-xl outline outline-1 outline-border'
+      }`}
+      style={bezel ? { borderRadius: bezel.screen } : undefined}
+    >
+      <Placeholder
+        board={board}
+        thumb={thumb}
+        live={mounted && ready && !hidden}
+        onStale={onStale}
+      />
+      {mounted ? (
+        <iframe
+          ref={frame}
+          key={reload}
+          src={`/b/${encodeURIComponent(board.name)}?canvas=1`}
+          title={board.name}
+          sandbox="allow-scripts allow-same-origin"
+          className={`absolute inset-0 block size-full border-0 bg-white transition-opacity duration-120 ease-out ${
+            interacting || commenting
+              ? 'pointer-events-auto in-data-blocked:pointer-events-none in-data-hand:pointer-events-none'
+              : 'pointer-events-none'
+          }`}
+          style={{
+            opacity: ready ? 1 : 0,
+            visibility: hidden || failed ? 'hidden' : 'visible',
+            contentVisibility: hidden ? 'hidden' : 'visible',
+          }}
+        />
+      ) : null}
+      {report?.state === 'error' ? (
+        <div className="pointer-events-none absolute inset-x-0 top-0 bg-destructive p-6 text-xl text-destructive-foreground">
+          {report.message}
+        </div>
+      ) : null}
+    </div>
+  )
   return (
     <div
       data-board={board.name}
@@ -177,8 +223,12 @@ export const Frame = memo(function Frame({
       style={{ left: board.x, top: board.y, width: board.width, height: board.height }}
     >
       <div
-        className="peer pointer-events-none absolute start-0 bottom-full flex origin-bottom-left items-end @container"
-        style={{ inlineSize: 'calc(var(--k, 1) * 100%)', transform: 'scale(var(--inv, 1))' }}
+        className="peer pointer-events-none absolute start-0 flex origin-bottom-left items-end @container"
+        style={{
+          bottom: bezel ? `calc(100% + ${bezel.top + 1}px)` : '100%',
+          inlineSize: 'calc(var(--k, 1) * 100%)',
+          transform: 'scale(var(--inv, 1))',
+        }}
       >
         <button
           type="button"
@@ -257,50 +307,75 @@ export const Frame = memo(function Frame({
           />
         ) : null}
       </div>
-      <div
-        className={`relative size-full overflow-clip rounded-xl bg-white outline ${
-          playing ? 'outline-2 outline-blue-600' : 'outline-1 outline-border'
-        }`}
-      >
-        <Placeholder
-          board={board}
-          thumb={thumb}
-          live={mounted && ready && !hidden}
-          onStale={onStale}
-        />
-        {mounted ? (
-          <iframe
-            ref={frame}
-            key={reload}
-            src={`/b/${encodeURIComponent(board.name)}?canvas=1`}
-            title={board.name}
-            sandbox="allow-scripts allow-same-origin"
-            className={`absolute inset-0 block size-full border-0 bg-white transition-opacity duration-120 ease-out ${
-              interacting || commenting
-                ? 'pointer-events-auto in-data-blocked:pointer-events-none in-data-hand:pointer-events-none'
-                : 'pointer-events-none'
-            }`}
-            style={{
-              opacity: ready ? 1 : 0,
-              visibility: hidden || failed ? 'hidden' : 'visible',
-              contentVisibility: hidden ? 'hidden' : 'visible',
-            }}
-          />
-        ) : null}
-        {report?.state === 'error' ? (
-          <div className="pointer-events-none absolute inset-x-0 top-0 bg-destructive p-6 text-xl text-destructive-foreground">
-            {report.message}
+      {bezel ? (
+        <div
+          className={`absolute box-content border border-device-edge bg-device ${
+            playing ? 'outline-2 outline-blue-600 outline-solid' : ''
+          }`}
+          style={{
+            left: -(bezel.side + 1),
+            top: -(bezel.top + 1),
+            width: board.width,
+            height: board.height,
+            padding: `${bezel.top}px ${bezel.side}px ${bezel.bottom}px ${bezel.side}px`,
+            borderRadius: bezel.outer,
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 start-0 @container"
+            style={{ width: `calc(var(--k, 1) * ${board.width}px)` }}
+          >
+            <div
+              className="relative h-full @max-[200px]:hidden"
+              style={{ width: board.width + bezel.side * 2 }}
+            >
+              {device === 'phone' ? (
+                <>
+                  <div className="absolute top-[10px] left-1/2 h-2 w-[72px] -translate-x-1/2 rounded-[4px] bg-border-strong" />
+                  <div className="absolute bottom-2 left-1/2 h-1 w-[120px] -translate-x-1/2 rounded-[2px] bg-border-strong" />
+                </>
+              ) : board.width <= board.height ? (
+                <div className="absolute top-1.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-border-strong" />
+              ) : (
+                <div className="absolute top-1/2 left-1.5 size-1.5 -translate-y-1/2 rounded-full bg-border-strong" />
+              )}
+            </div>
           </div>
-        ) : null}
-      </div>
-      {notChanged ? (
-        <div className="aura" role="status" aria-label="The agent is generating this variant" />
-      ) : null}
+          {screen}
+          {notChanged ? (
+            <div
+              className="aura"
+              style={{ borderRadius: bezel.outer + 4 }}
+              role="status"
+              aria-label="The agent is generating this variant"
+            />
+          ) : null}
+        </div>
+      ) : (
+        <>
+          {screen}
+          {notChanged ? (
+            <div className="aura" role="status" aria-label="The agent is generating this variant" />
+          ) : null}
+        </>
+      )}
       {commenting ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden rounded-xl outline-pick peer-has-[[data-frame-title]:hover]:block peer-has-[[data-frame-title]:focus-visible]:block"
+          className={`pointer-events-none absolute hidden outline-pick peer-has-[[data-frame-title]:hover]:block peer-has-[[data-frame-title]:focus-visible]:block ${
+            bezel ? '' : 'inset-0 rounded-xl'
+          }`}
           style={{
+            ...(bezel
+              ? {
+                  left: -(bezel.side + 1),
+                  top: -(bezel.top + 1),
+                  width: board.width + (bezel.side + 1) * 2,
+                  height: board.height + bezel.top + bezel.bottom + 2,
+                  borderRadius: bezel.outer,
+                }
+              : {}),
             outlineWidth: 'calc(2px * var(--inv, 1))',
             outlineOffset: 'calc(-2px * var(--inv, 1))',
             outlineStyle: 'solid',

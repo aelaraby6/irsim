@@ -29,6 +29,14 @@ const readEnv = () => {
 const env = readEnv()
 const onCanvas = new URLSearchParams(location.search).get('canvas') === '1'
 
+if (onCanvas) {
+  const phone = document.createElement('style')
+  phone.setAttribute('data-irsim-phone', '')
+  phone.textContent =
+    '@media (max-width: 768px){html,body{scrollbar-width:none}*::-webkit-scrollbar{display:none}}'
+  document.head.appendChild(phone)
+}
+
 /** @type {{ message: string, where: string }[]} */
 const problems = []
 

@@ -1,4 +1,5 @@
 import { isLucideIcon } from '../../../lib/canvas-pages'
+import { isDevice } from '../../../lib/device-frame'
 import { applyEdit, type CanvasEdit, editPage, placeBoard } from '../../../lib/canvas-layout'
 import { editCanvas, invalid, locked, readCanvas, writeCanvas } from '../../../lib/canvas-file'
 
@@ -31,6 +32,11 @@ const editOf = (body: Record<string, unknown>): CanvasEdit | string => {
   if (body.boards !== undefined) {
     if (!Array.isArray(body.boards) || !body.boards.every((item) => isRecord(item) && typeof item.name === 'string')) {
       return 'boards must be a list of objects with a string name'
+    }
+    for (const item of body.boards) {
+      if (item.device !== undefined && item.device !== null && !isDevice(item.device)) {
+        return 'board device must be phone, tablet, none or null'
+      }
     }
   }
   if (body.sections !== undefined && !isRecord(body.sections)) return 'sections must be an object'
