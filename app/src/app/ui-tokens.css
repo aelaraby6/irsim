@@ -33,6 +33,8 @@
   --surface: #fafaf8;
   --border: #e4e4e0;
   --border-strong: #d6d7d2;
+  --device: #14161a;
+  --device-edge: #d6d7d2;
   --input: #8a8f98;
   --ring: #14161a;
   --duration-micro: 80ms;
@@ -83,6 +85,8 @@
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-device: var(--device);
+  --color-device-edge: var(--device-edge);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --default-transition-duration: var(--duration-quick);

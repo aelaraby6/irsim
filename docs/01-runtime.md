@@ -151,6 +151,15 @@ its size and scrolls when it is larger than the window. `"expand": "fill"` on th
 page, and any other `expand` value does not. Without `expand`, a board at least 1024 px wide whose
 root element (the first one after `<helmet>`) has no `width: <n>px` in its inline style is a page.
 
+On the canvas, `"device"` on the board's entry in `canvas.json` (`"phone"`, `"tablet"` or `"none"`)
+controls whether the frame is drawn inside a device body. The body is drawn outside the board's
+width and height, so the board's own viewport size and media queries stay unchanged. When `"device"`
+is omitted, a board matching a phone preset (390 x 844 or 430 x 932 in either orientation) or a
+common phone width (360, 375, 390, 393, 402, 412, 414, 428, 430 or 440) with a height of at
+least 1.6 times the width gets a phone body, a board
+matching a tablet preset (768 x 1024, 820 x 1180, 834 x 1194 or 1024 x 1366 in either orientation)
+gets a tablet body, and any other board gets none.
+
 Inside a played board, `<a href="Cart.html">` (relative, or from the root as
 `/sub/Cart.html`) moves Play to `Cart`: in place on the canvas, or in the full screen view. A
 board on another page opens on that page. `href="#id"` scrolls inside the board, and an `https:`,

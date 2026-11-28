@@ -1,3 +1,5 @@
+import type { Device } from '../lib/device-frame'
+
 export type CanvasBoard = {
   name: string
   title: string
@@ -36,6 +38,8 @@ export type ManifestBoard = CanvasBoard & {
   closure: string[]
   interactive: boolean
   fill: boolean
+  device?: Device
+  deviceFlag?: Device
   /** True for a variant whose render hash still equals `baseHash`. */
   unchanged?: boolean | undefined
 }

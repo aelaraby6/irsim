@@ -2,6 +2,7 @@ import { readCanvasPages } from '../../../../lib/canvas-pages'
 import { boardFileName } from '../../../../lib/board-file.mjs'
 import { closureOf } from '../../../../lib/closure'
 import { designDir } from '../../../../lib/design-dir'
+import { deviceOf, isDevice } from '../../../../lib/device-frame'
 import { isInteractive } from '../../../../lib/interactive'
 import { fillsWindow } from '../../../../lib/page-fill'
 
@@ -27,6 +28,7 @@ export async function GET(
       height,
       interactive,
       expand,
+      device,
       section,
       variantOf,
       variantLabel,
@@ -45,6 +47,8 @@ export async function GET(
         closure: Object.keys(boards),
         interactive: isInteractive(interactive, boards[name]),
         fill: fillsWindow(expand, boards[name], width),
+        device: deviceOf(device, width, height),
+        ...(isDevice(device) ? { deviceFlag: device } : {}),
         ...(section !== undefined && sectionIds.has(section) ? { section } : {}),
         ...(variantOf !== undefined ? { variantOf, unchanged: render === baseHash } : {}),
         ...(variantLabel !== undefined ? { variantLabel } : {}),

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type CanvasEdit } from '../lib/canvas-layout'
+import { type Device, deviceOf } from '../lib/device-frame'
 import { editsOf, type Move, moveRect } from './frame-edit'
 import type { PlacedBoard, Rect } from './geometry'
 import { type ApplyResult, createHistory, type Outcome } from './history'
@@ -65,6 +66,7 @@ export function useBoardLayout(
   baseSections: CanvasSection[] = [],
 ) {
   const [placed, setPlaced] = useState<Record<string, Rect>>({})
+  const [devices, setDevices] = useState<Record<string, Device | null>>({})
   const [live, setLive] = useState<Record<string, Rect> | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sectionState, setSectionState] = useState<SectionState>(() =>
@@ -75,6 +77,14 @@ export function useBoardLayout(
   if (servedBase !== base) {
     setServedBase(base)
     setPlaced((current) => dropServed(current, base))
+    setDevices((current) => {
+      const served = new Map(base.map((board) => [board.name, board]))
+      const kept = Object.entries(current).filter(([name, flag]) => {
+        const board = served.get(name)
+        return !(board && (board.deviceFlag ?? null) === flag)
+      })
+      return kept.length === Object.keys(current).length ? current : Object.fromEntries(kept)
+    })
     const key = sectionsKey(baseSections, base)
     if (key !== servedKey) {
       setServedKey(key)
@@ -109,11 +119,22 @@ export function useBoardLayout(
       withMembership(
         base.map((board) => {
           const rect = live?.[board.name] ?? placed[board.name]
-          return rect ? { ...board, ...rect } : board
+          const hasDevice = board.name in devices
+          if (!rect && !hasDevice) return board
+          const width = rect?.width ?? board.width
+          const height = rect?.height ?? board.height
+          const flag = hasDevice ? (devices[board.name] ?? undefined) : board.deviceFlag
+          const { deviceFlag: _dropped, ...rest } = board
+          return {
+            ...rest,
+            ...rect,
+            ...(flag === undefined ? {} : { deviceFlag: flag }),
+            device: deviceOf(flag, width, height),
+          }
         }),
         sectionState.sectionOf,
       ),
-    [base, placed, live, sectionState.sectionOf],
+    [base, placed, live, devices, sectionState.sectionOf],
   )
   useEffect(() => {
     baseRef.current = base
@@ -131,6 +152,16 @@ export function useBoardLayout(
         if (from) next[item.name] = { ...rectOf(from), ...geometry }
       }
       return next
+    })
+    setDevices((current) => {
+      let changed = false
+      const next = { ...current }
+      for (const item of edit.boards ?? []) {
+        if (item.device === undefined) continue
+        next[item.name] = item.device
+        changed = true
+      }
+      return changed ? next : current
     })
     setSectionState((current) => applySectionEdit(current, edit))
   }, [])
