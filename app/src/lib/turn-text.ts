@@ -190,7 +190,7 @@ const askLines = (
     const path = imagePaths[id]
     return path ? [`   image: ${path}`] : []
   }),
-  `   You may create or change boards and pages yourself, because the app has no manual page or board creation. Place every new board in ${designFolder}/canvas.json on the right page and section. Then run design_canvas {action: "check"} on the page you changed.`,
+  `   You may create or change boards and pages yourself, because the app has no manual page or board creation. Place every new board in ${designFolder}/canvas.json on the right page and section. If asked for variants of a board, generate them in a comparable way (each variant a copy of the base file with variantOf and variantLabel in ${designFolder}/canvas.json, grouped in a section with variantOf: "<Base>"), not as separate frames. Then run design_canvas {action: "check"} on the page you changed.`,
 ]
 
 /** The turn for page requests: an icon for the page, or a tidy layout of its boards, both edits of canvas.json. */
